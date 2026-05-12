@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Matcher AI</title>
+    <meta name="description" content="AI-Powered Resume Retrieval System">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-elements">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <main class="container">
+        <header class="app-header">
+            <div class="logo-wrapper">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#paint0_linear)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="url(#paint1_linear)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="url(#paint2_linear)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <defs>
+                        <linearGradient id="paint0_linear" x1="2" y1="7" x2="22" y2="7" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#38bdf8"/>
+                            <stop offset="1" stop-color="#818cf8"/>
+                        </linearGradient>
+                        <linearGradient id="paint1_linear" x1="2" y1="19.5" x2="22" y2="19.5" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#38bdf8"/>
+                            <stop offset="1" stop-color="#818cf8"/>
+                        </linearGradient>
+                        <linearGradient id="paint2_linear" x1="2" y1="14.5" x2="22" y2="14.5" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#38bdf8"/>
+                            <stop offset="1" stop-color="#818cf8"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <h1>Resume RAG <span>Pro</span></h1>
+            </div>
+            <p class="subtitle">AI-Powered Candidate Intelligence</p>
+        </header>
+
+        <section class="search-section">
+            <form id="search-form" class="search-form">
+                <div class="input-group">
+                    <input type="text" id="search-input" placeholder="e.g. Which candidates have experience with Python and machine learning?" required autocomplete="off">
+                    <button type="submit" id="search-btn" class="search-btn">
+                        <span class="btn-text">Search</span>
+                        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M21 21L16.65 16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="options-group" style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
+                    <div>
+                        <label for="top-k">Number of CVs to match:</label>
+                        <input type="number" id="top-k" value="3" min="1" max="10">
+                    </div>
+                    <button type="button" id="evaluate-btn" class="search-btn" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                        <span class="btn-text">Evaluate Model Accuracy</span>
+                    </button>
+                </div>
+            </form>
+            <div id="evaluation-results" class="hidden glass-panel" style="margin-top: 15px; padding: 15px;">
+                <h3 style="margin-bottom: 10px; font-size: 1.1rem; color: #38bdf8;">=== FINAL RETRIEVAL ACCURACY METRICS ===</h3>
+                <p>Total Test Queries: <span id="eval-total-queries"></span></p>
+                <p>Hit Rate (Precision): <span id="eval-hit-rate"></span>%</p>
+                <p>Mean Reciprocal Rank (MRR): <span id="eval-mrr"></span></p>
+            </div>
+        </section>
+
+        <section class="results-section">
+            <div id="loader" class="loader-container hidden">
+                <div class="spinner"></div>
+                <p>Analyzing resumes and generating insight...</p>
+            </div>
+
+            <div id="error-message" class="message error hidden"></div>
+            
+            <div id="results-container" class="results-container hidden">
+                <div class="ai-insight-card glass-panel">
+                    <div class="card-header">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        <h2>AI Analysis</h2>
+                    </div>
+                    <div class="card-body">
+                        <p id="ai-answer"></p>
+                    </div>
+                </div>
+
+                <div class="cv-matches-section mt-4">
+                    <h3 class="section-title">Best Matching Candidates</h3>
+                    <div id="cv-cards-container" class="cv-cards-container">
+                        <!-- Cards will be injected here by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- CV Modal -->
+    <div id="cv-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <div class="modal-header">
+                <h2 id="modal-title">Resume Details</h2>
+                <button id="close-modal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="cv-full-text" id="modal-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

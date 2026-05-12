@@ -1,0 +1,11 @@
+services:
+  backend:
+    build: 
+      context: ../src  # رجعنا خطوة لورا عشان نلاقي فولدر src
+    container_name: nlp_backend_container
+    ports:
+      - "8000:8000"
+    volumes:
+      - ../src:/app # رجعنا خطوة لورا برضه
+    env_file:
+      - ../src/.env.example # رجعنا خطوة لورا
